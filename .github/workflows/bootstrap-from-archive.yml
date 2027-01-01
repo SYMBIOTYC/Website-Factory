@@ -24,8 +24,11 @@ jobs:
         run: |
           set -euo pipefail
           test -s bootstrap/ready
-          test -s bootstrap/chunks/part-*
-          cat bootstrap/chunks/part-* | base64 --decode > "$RUNNER_TEMP/website-factory.tar.gz"
+          shopt -s nullglob
+          parts=(bootstrap/chunks/part-*)
+          (("${#parts[@]}" > 0))
+          for part in "${parts[@]}"; do test -s "$part"; done
+          cat "${parts[@]}" | base64 --decode > "$RUNNER_TEMP/website-factory.tar.gz"
           tar -tzf "$RUNNER_TEMP/website-factory.tar.gz" > "$RUNNER_TEMP/archive-files.txt"
           if grep -E '(^/|(^|/)\.\.(\/|$))' "$RUNNER_TEMP/archive-files.txt"; then
             echo "Unsafe archive path found" >&2
