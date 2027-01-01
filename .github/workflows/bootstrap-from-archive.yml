@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'bootstrap/project.tar.gz.b64'
+      - 'bootstrap/ready'
 
 permissions:
   contents: write
@@ -23,14 +23,21 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -s bootstrap/project.tar.gz.b64
-          base64 --decode bootstrap/project.tar.gz.b64 | tar -xz -C .
-          rm -f bootstrap/project.tar.gz.b64
+          test -s bootstrap/ready
+          test -s bootstrap/chunks/part-*
+          cat bootstrap/chunks/part-* | base64 --decode > "$RUNNER_TEMP/website-factory.tar.gz"
+          tar -tzf "$RUNNER_TEMP/website-factory.tar.gz" > "$RUNNER_TEMP/archive-files.txt"
+          if grep -E '(^/|(^|/)\.\.(\/|$))' "$RUNNER_TEMP/archive-files.txt"; then
+            echo "Unsafe archive path found" >&2
+            exit 1
+          fi
+          tar -xzf "$RUNNER_TEMP/website-factory.tar.gz" -C .
+          rm -rf bootstrap
           rm -f .github/workflows/bootstrap-from-archive.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Restore Website Factory bootstrap baseline 0.1.0"
+            git commit -m "Restore Website Factory reconstruction baseline 0.1.0"
             git push origin HEAD:main
           fi
