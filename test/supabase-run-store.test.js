@@ -77,3 +77,21 @@ test('store rejects missing credentials and invalid lease durations', async () =
   const store = new SupabaseRunStore({ url, serviceRoleKey: key, fetchImpl: async () => response(null) });
   await assert.rejects(() => store.claimNext('worker-a', { leaseMs: 999 }), /leaseMs/i);
 });
+
+
+test('rejects plaintext HTTP for remote Supabase hosts before using the service-role key', () => {
+  assert.throws(
+    () => new SupabaseRunStore({ url: 'http://factory-project.supabase.co', serviceRoleKey: key }),
+    /HTTPS/i
+  );
+});
+
+test('allows plaintext HTTP only for local loopback Supabase development', () => {
+  for (const localUrl of [
+    'http://localhost:54321',
+    'http://127.0.0.1:54321',
+    'http://[::1]:54321'
+  ]) {
+    assert.doesNotThrow(() => new SupabaseRunStore({ url: localUrl, serviceRoleKey: key }));
+  }
+});

@@ -16,4 +16,6 @@ test('durable queue migration defines atomic claim, fencing, idempotency, and se
   assert.match(sql, /enable row level security/i);
   assert.match(sql, /revoke all on function public\.wf_claim_next_job\(text, integer\) from public, anon, authenticated/i);
   assert.match(sql, /grant execute on function public\.wf_claim_next_job\(text, integer\) to service_role/i);
+  assert.equal((sql.match(/set search_path = ''/g) ?? []).length, 7);
+  assert.doesNotMatch(sql, /set search_path = public, pg_temp/i);
 });
