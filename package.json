@@ -1,0 +1,14 @@
+{
+  "name": "@symbiotyc/website-factory",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/server.js && node --check src/worker.js && npm test",
+    "start": "node src/server.js",
+    "worker": "node src/worker.js",
+    "doctor": "node src/doctor.js"
+  }
+}
