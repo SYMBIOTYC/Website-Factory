@@ -58,7 +58,7 @@ returns jsonb
 language sql
 stable
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
   select jsonb_build_object(
     'id', r.id::text,
@@ -100,7 +100,7 @@ create or replace function public.wf_create_run(
 returns table (run_id uuid)
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_run_id uuid;
@@ -153,7 +153,7 @@ create or replace function public.wf_claim_next_job(p_worker_id text, p_lease_ms
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_job public.wf_jobs%rowtype;
@@ -231,7 +231,7 @@ create or replace function public.wf_renew_job_lease(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_expiry timestamptz;
@@ -253,7 +253,7 @@ create or replace function public.wf_complete_job(p_job_id uuid, p_worker_id tex
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_job public.wf_jobs%rowtype;
@@ -288,7 +288,7 @@ create or replace function public.wf_fail_job(p_job_id uuid, p_worker_id text, p
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_job public.wf_jobs%rowtype;
@@ -314,7 +314,7 @@ create or replace function public.wf_retry_run(p_run_id uuid)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_run public.wf_runs%rowtype;
