@@ -2,14 +2,12 @@ name: CI
 
 on:
   push:
-    branches: [feat/durable-supabase-queue]
-    paths:
-      - 'bootstrap/parts/part-05'
+    branches: [main, feat/durable-supabase-queue]
   pull_request:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: website-factory-ci-${{ github.ref }}
@@ -22,32 +20,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-        with:
-          persist-credentials: true
-      - name: Restore one-time durable queue patch
-        if: github.ref == 'refs/heads/feat/durable-supabase-queue' && hashFiles('bootstrap/parts/part-05') != ''
-        shell: bash
-        run: |
-          set -euo pipefail
-          shopt -s nullglob
-          parts=(bootstrap/parts/part-*)
-          (("${#parts[@]}" == 6))
-          cat "${parts[@]}" | base64 --decode > "$RUNNER_TEMP/durable-queue.tar.gz"
-          echo "5967ef6589aba07bd4b49b1e8f679c9c769c36fc9fa2c9f3a7ed9584e00f1238  $RUNNER_TEMP/durable-queue.tar.gz" | sha256sum --check
-          tar -tzf "$RUNNER_TEMP/durable-queue.tar.gz" > "$RUNNER_TEMP/archive-files.txt"
-          if grep -E '(^/|(^|/)\.\.(\/|$))' "$RUNNER_TEMP/archive-files.txt"; then
-            echo "Unsafe archive path found" >&2
-            exit 1
-          fi
-          tar -xzf "$RUNNER_TEMP/durable-queue.tar.gz" -C .
-          rm -rf bootstrap
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- . ':!.github/workflows/*'
-          if ! git diff --cached --quiet; then
-            git commit -m "Add durable Supabase queue and worker heartbeat"
-            git push origin "HEAD:$GITHUB_REF_NAME"
-          fi
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
