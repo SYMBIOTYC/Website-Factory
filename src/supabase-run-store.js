@@ -22,8 +22,12 @@ function normalizeBaseUrl(value) {
   let parsed;
   try { parsed = new URL(value); }
   catch { throw new TypeError('A valid Supabase URL is required'); }
-  if (!['https:', 'http:'].includes(parsed.protocol) || parsed.username || parsed.password || parsed.search || parsed.hash) {
-    throw new TypeError('Supabase URL must be an HTTP(S) origin without credentials, query, or fragment');
+  const isLoopbackHost = ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname);
+  if (parsed.protocol !== 'https:' && !(parsed.protocol === 'http:' && isLoopbackHost)) {
+    throw new TypeError('Supabase URL must use HTTPS except for local loopback development');
+  }
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) {
+    throw new TypeError('Supabase URL must be an origin without credentials, query, or fragment');
   }
   return parsed.origin;
 }
