@@ -17,7 +17,7 @@ All `/api/*` routes require `Authorization: Bearer <WEBSITE_FACTORY_API_TOKEN>`.
 
 `target` is optional and defaults to `preview`. Any other target is rejected. Maximum brief length is 12,000 characters. Request bodies are limited to 64 KiB.
 
-Optional `Idempotency-Key` is retained by the active store. Repeating the same key and payload returns the same run. Reusing it with a different payload returns `409 CONFLICT`. A durable implementation must preserve the uniqueness guarantee atomically across processes.
+Optional `Idempotency-Key` is retained by the active store. Repeating the same key and payload returns the same run. Reusing it with a different payload returns `409 CONFLICT`. The Supabase adapter enforces this atomically through a unique key and transaction in `wf_create_run`; the memory adapter is only process-local.
 
 Successful creation returns `202 Accepted`:
 

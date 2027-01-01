@@ -2,7 +2,7 @@
 
 Website Factory is a review-first system for turning a website brief into a specification, a static-site build, a reviewable preview, and QA evidence. Production publication is deliberately separate from generation.
 
-> **Reconstruction baseline 0.1.0.** The previously referenced v0.5.x working tree and ZIP were not present in the available runtime or ChatGPT Library. This repository contains a newly reconstructed, tested foundation based on the retained architecture notes. It is not represented as a byte-for-byte recovery of v0.5.3.
+> **Reconstruction baseline 0.2.0.** The previously referenced v0.5.x working tree and ZIP were not present in the available runtime or ChatGPT Library. This repository contains a newly reconstructed, tested foundation based on the retained architecture notes. It is not represented as a byte-for-byte recovery of v0.5.3.
 
 ## Workflow contract
 
@@ -13,11 +13,11 @@ The queue models four ordered stages: `SPECIFY`, `IMPLEMENT`, `VISUAL_QA`, and `
 ## Included in this baseline
 
 - Run lifecycle state machine with guarded transitions.
-- In-memory queue implementation for local tests and contract development.
-- Ordered stage claiming, expiring leases, monotonically increasing fencing tokens, retry of the exact failed stage, and idempotent run creation.
+- Local in-memory adapter plus a Supabase/PostgreSQL durable queue adapter using atomic database RPCs.
+- Ordered stage claiming with `FOR UPDATE SKIP LOCKED`, expiring/renewable leases, monotonically increasing fencing tokens, exact-stage retries, and database-enforced idempotency.
 - Authenticated HTTP API with a bounded request body and consistent JSON errors.
 - Static output path/extension/size validation and secret-file rejection.
-- Injectable worker stage handlers.
+- Standalone worker loop with lease heartbeats, abort signals on lease loss, and trusted external stage-handler module loading.
 - Node.js built-in test suite and GitHub Actions CI.
 
 ## Run locally
@@ -49,7 +49,11 @@ curl -X POST http://localhost:8787/api/runs \
   -d '{"name":"Company homepage","brief":"Build a concise, accessible company website"}'
 ```
 
-The local store is process-memory only: all runs disappear when the process exits. Do not put this mode on a public or shared host. The standalone `npm run worker` command intentionally exits with a configuration warning because this baseline has no shared durable queue or provider handlers.
+The local store is process-memory only: all runs disappear when the process exits. Do not put this mode on a public or shared host.
+
+For a dedicated Website Factory Supabase project, set `WEBSITE_FACTORY_SUPABASE_URL` and `WEBSITE_FACTORY_SUPABASE_SERVICE_ROLE_KEY` in the server and worker secret managers. Apply `supabase/migrations/202701010001_website_factory_durable_queue.sql` to that dedicated project first. The migration creates only `wf_*` tables and RPC functions, enables RLS, and grants execution only to `service_role`. Never reuse another product's Supabase project or place the service-role key in a browser/client build.
+
+The standalone `npm run worker` requires the same durable-store credentials and `WEBSITE_FACTORY_HANDLERS_MODULE`, a trusted server-side module exporting handlers for all four stages. The handler module is not part of this baseline yet; this repository provides the queue/worker contract, not production LLM, GitHub, preview-hosting, or browser-QA providers. Long-running handlers receive `{ job, signal }`; they should pass `signal` into cancellable operations and use stable provider idempotency keys.
 
 ## API
 
@@ -64,7 +68,7 @@ See [API contract](docs/api.md), [architecture](docs/architecture.md), [security
 
 ## Explicit production blockers
 
-This reconstruction is not a production-ready hosted factory. It currently has no durable Supabase adapter, GitHub branch/PR adapter, LLM provider, preview deployment provider, Playwright visual/E2E runner, private artifact store, artifact signing endpoint, or operator approval UI. The in-memory store is only a development implementation. Do not deploy it as a multi-user service.
+This reconstruction is not yet a production-ready hosted factory. The Supabase adapter and migration are implemented but have not been applied to a dedicated live project or tested against a live Postgres instance. GitHub branch/PR automation, LLM providers, preview deployments, Playwright visual/E2E runners, private artifact storage, artifact signing, and operator approval remain unimplemented. The memory store is development-only. Do not deploy this baseline as a multi-user production service.
 
 ## Development
 

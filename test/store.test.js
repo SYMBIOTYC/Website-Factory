@@ -79,3 +79,13 @@ test('retry is rejected for runs that have not failed', async () => {
   const run = await createRun(store, input);
   await assert.rejects(() => store.retryRun(run.id), /failed runs/i);
 });
+
+test('lease can be renewed without changing the fencing token', async () => {
+  const store = new MemoryRunStore();
+  await createRun(store, input);
+  const job = await store.claimNext('worker-a', { now: 1000, leaseMs: 1000 });
+  const renewed = await store.renewLease(job.id, 'worker-a', job.fence, { now: 1500, leaseMs: 5000 });
+  assert.equal(renewed.fence, job.fence);
+  assert.equal(renewed.leaseExpiresAt, 6500);
+  assert.doesNotReject(() => store.completeJob(job.id, 'worker-a', job.fence, {}, { now: 6000 }));
+});

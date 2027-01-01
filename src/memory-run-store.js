@@ -9,6 +9,7 @@ const clone = (value) => structuredClone(value);
 const digest = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
 export class MemoryRunStore {
+  kind = 'memory';
   #runs = new Map();
   #jobs = new Map();
   #jobsByRun = new Map();
@@ -110,6 +111,13 @@ export class MemoryRunStore {
       throw new Error('Lease or fencing token is no longer valid');
     }
     return job;
+  }
+
+  async renewLease(jobId, workerId, fence, { now = Date.now(), leaseMs = 60_000 } = {}) {
+    if (!Number.isSafeInteger(leaseMs) || leaseMs < 1_000 || leaseMs > 15 * 60_000) throw new RangeError('leaseMs must be between 1000 and 900000');
+    const job = this.#leasedJob(jobId, workerId, fence, now);
+    job.leaseExpiresAt = now + leaseMs;
+    return clone({ id: job.id, runId: job.runId, fence: job.fence, leaseOwner: job.leaseOwner, leaseExpiresAt: job.leaseExpiresAt });
   }
 
   async completeJob(jobId, workerId, fence, result, { now = Date.now() } = {}) {

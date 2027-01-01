@@ -1,16 +1,13 @@
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
-import { MemoryRunStore } from './memory-run-store.js';
+import { createConfiguredRunStore } from './store-factory.js';
 import { createHttpHandler } from './http-api.js';
 
 const MAX_BODY_BYTES = 64 * 1024;
 
-export function startServer({ port = Number(process.env.PORT ?? 8787), token = process.env.WEBSITE_FACTORY_API_TOKEN } = {}) {
-  if (process.env.WEBSITE_FACTORY_ALLOW_MEMORY_STORE !== 'true') {
-    throw new Error('Memory storage is for local development only. Configure a durable store before starting a shared service.');
-  }
+export function startServer({ port = Number(process.env.PORT ?? 8787), token = process.env.WEBSITE_FACTORY_API_TOKEN, store = createConfiguredRunStore() } = {}) {
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new RangeError('PORT must be between 0 and 65535');
-  const handler = createHttpHandler({ store: new MemoryRunStore(), token });
+  const handler = createHttpHandler({ store, token });
   const server = createServer(async (request, response) => {
     try {
       const declaredLength = Number(request.headers['content-length'] ?? 0);
