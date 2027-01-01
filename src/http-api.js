@@ -42,7 +42,7 @@ export function createHttpHandler({ store, token }) {
 
   return async function handle(request) {
     const url = new URL(request.url);
-    if (request.method === 'GET' && url.pathname === '/health') return json(200, { ok: true, service: 'website-factory-api', storage: 'memory' });
+    if (request.method === 'GET' && url.pathname === '/health') return json(200, { ok: true, service: 'website-factory-api', storage: store.kind ?? 'custom' });
     if (!authorized(request, token)) return json(401, { error: { code: 'UNAUTHENTICATED', message: 'Bearer token required' } });
 
     try {

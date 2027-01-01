@@ -3,7 +3,7 @@
 ## Current limitations
 
 - The API uses one shared bearer token; there is no end-user identity, organization isolation, or per-run authorization model.
-- The only included store is process-memory storage. It loses all runs after restart and is not a distributed queue.
+- The memory store is process-local and loses all runs after restart. Use the Supabase adapter only with a dedicated Website Factory project.
 - The API and worker must not be exposed publicly in the memory-store configuration.
 
 ## Input and generated output
@@ -16,8 +16,8 @@
 
 ## Credentials
 
-Put credentials only in the relevant deployment platform's secret manager. Never place tokens, service-role keys, certificates, or provider credentials in repository files, generated artifacts, logs, or chat messages. `.env.example` contains placeholders only.
+Keep `WEBSITE_FACTORY_SUPABASE_SERVICE_ROLE_KEY` server-side in the API and worker secret managers only; never expose it to a browser. Put all other credentials only in the relevant deployment platform's secret manager. Never place tokens, service-role keys, certificates, or provider credentials in repository files, generated artifacts, logs, or chat messages. `.env.example` contains placeholders only.
 
 ## Required before production
 
-Use a durable store with row-level tenant isolation, atomic queue claims, lease heartbeat, fencing and idempotency constraints. Use short-lived, path-scoped artifact URLs. Keep GitHub permissions least-privileged. Fail closed on missing preview/QA evidence. Keep production deployment separate and require explicit approval.
+Before a shared release, add end-user authentication and row-level tenant isolation. The queue migration already includes atomic claims, lease heartbeat, fencing and idempotency constraints. Use short-lived, path-scoped artifact URLs. Keep GitHub permissions least-privileged. Fail closed on missing preview/QA evidence. Keep production deployment separate and require explicit approval.
