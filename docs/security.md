@@ -16,7 +16,7 @@
 
 ## Credentials
 
-Keep `WEBSITE_FACTORY_SUPABASE_SERVICE_ROLE_KEY` server-side in the API and worker secret managers only; never expose it to a browser. Put all other credentials only in the relevant deployment platform's secret manager. Never place tokens, service-role keys, certificates, or provider credentials in repository files, generated artifacts, logs, or chat messages. `.env.example` contains placeholders only.
+Keep `WEBSITE_FACTORY_SUPABASE_SERVICE_ROLE_KEY` server-side in the API and worker secret managers only; never expose it to a browser. Remote Supabase endpoints must use HTTPS; plaintext HTTP is accepted only for local loopback development. Put all other credentials only in the relevant deployment platform's secret manager. Never place tokens, service-role keys, certificates, or provider credentials in repository files, generated artifacts, logs, or chat messages. `.env.example` contains placeholders only.
 
 ## Required before production
 
